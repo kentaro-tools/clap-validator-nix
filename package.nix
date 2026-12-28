@@ -1,45 +1,27 @@
 {
   lib,
-  stdenvNoCC,
-  fetchurl,
-  unzip,
-  autoPatchelfHook,
-  libgcc,
+  rustPlatform,
   versionCheckHook,
-  sources,
+  src,
+  platforms,
 }:
-let
-  inherit (stdenvNoCC) hostPlatform;
-  inherit (sources.${hostPlatform.system}) asset sha256;
-  version = builtins.head (lib.splitString "-" (lib.removePrefix "clap-validator-" asset));
-in
-stdenvNoCC.mkDerivation {
+rustPlatform.buildRustPackage {
   pname = "clap-validator";
-  inherit version;
+  version = (lib.importTOML "${src}/Cargo.toml").package.version;
+  inherit src;
 
-  src = fetchurl {
-    url = "https://github.com/free-audio/clap-validator/releases/download/${version}/${asset}";
-    inherit sha256;
+  cargoLock = {
+    lockFile = "${src}/Cargo.lock";
+    allowBuiltinFetchGit = true;
   };
 
-  nativeBuildInputs = [ unzip ] ++ lib.optional hostPlatform.isLinux autoPatchelfHook;
-  buildInputs = lib.optional hostPlatform.isLinux libgcc;
-  dontBuild = true;
-  dontFixup = hostPlatform.isDarwin;
-
-  # The release zip contains a tarball whose name uses an older version.
-  unpackPhase = ''
-    runHook preUnpack
-    unzip -q "$src"
-    tar -xzf clap-validator-*.tar.gz
-    runHook postUnpack
+  # Keep temporary build paths out of Rust panic messages.
+  preBuild = ''
+    export NIX_RUSTFLAGS="--remap-path-prefix=$NIX_BUILD_TOP=/build"
   '';
 
-  installPhase = ''
-    runHook preInstall
-    install -Dm755 clap-validator "$out/bin/clap-validator"
-    runHook postInstall
-  '';
+  # Integration tests build plug-ins with nested Cargo calls and assume target/debug.
+  doCheck = false;
 
   nativeInstallCheckInputs = [ versionCheckHook ];
   doInstallCheck = true;
@@ -48,8 +30,7 @@ stdenvNoCC.mkDerivation {
     description = "Validate CLAP audio plug-ins";
     homepage = "https://github.com/free-audio/clap-validator";
     license = lib.licenses.mit;
-    sourceProvenance = [ lib.sourceTypes.binaryNativeCode ];
     mainProgram = "clap-validator";
-    platforms = builtins.attrNames sources;
+    inherit platforms;
   };
 }
