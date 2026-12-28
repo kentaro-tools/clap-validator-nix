@@ -1,4 +1,5 @@
 {
+  fetchFromGitHub,
   lib,
   rustPlatform,
   stdenv,
@@ -8,22 +9,19 @@
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "clap-validator";
   version = "0.4.1";
-  rev = "152b9823e992d782c5c1fd33bca0295478b919aa";
 
-  src = fetchGit {
-    url = "https://github.com/free-audio/clap-validator";
-    ref = "refs/tags/${finalAttrs.version}";
-    inherit (finalAttrs) rev;
+  src = fetchFromGitHub {
+    owner = "free-audio";
+    repo = "clap-validator";
+    tag = finalAttrs.version;
+    hash = "sha256-4GmmZIMRoPUEbsT34iCaOWRhYmhMonF9BXnc/rFQV0M=";
   };
 
-  cargoLock = {
-    lockFile = "${finalAttrs.src}/Cargo.lock";
-    allowBuiltinFetchGit = true;
-  };
+  cargoHash = "sha256-m6VebZM8jVm22Xk8URpHF+UAHOJWYC74Ha3bpFuz1VU=";
 
   postPatch = ''
     # clack-plugin's doctest references a README missing from the vendored source.
-    substituteInPlace "$cargoDepsCopy"/clack-plugin-*/src/lib.rs \
+    substituteInPlace "$cargoDepsCopy"/source-git-*/clack-plugin-*/src/lib.rs \
       --replace-fail '#[doc = include_str!("../../README.md")]' ""
 
     # The tests assume target/debug even when Cargo builds with --target.
