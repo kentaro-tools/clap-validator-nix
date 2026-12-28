@@ -29,4 +29,4 @@ Add `clap-validator.packages.${system}.default` to your development shell.
 | Platform | Nix system |
 |----------|------------|
 | macOS    | `aarch64-darwin` |
-| Linux    | `x86_64-linux` |
+| Linux    | `x86_64-linux`, `aarch64-linux` |
