@@ -1,22 +1,5 @@
 {
   "nodes": {
-    "clap-validator": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1784727644,
-        "narHash": "sha256-4GmmZIMRoPUEbsT34iCaOWRhYmhMonF9BXnc/rFQV0M=",
-        "owner": "free-audio",
-        "repo": "clap-validator",
-        "rev": "152b9823e992d782c5c1fd33bca0295478b919aa",
-        "type": "github"
-      },
-      "original": {
-        "owner": "free-audio",
-        "ref": "0.4.1",
-        "repo": "clap-validator",
-        "type": "github"
-      }
-    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1798010545,
@@ -35,7 +18,6 @@
     },
     "root": {
       "inputs": {
-        "clap-validator": "clap-validator",
         "nixpkgs": "nixpkgs"
       }
     }

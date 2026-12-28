@@ -1,16 +1,10 @@
 {
   description = "Nix flake for clap-validator";
 
-  inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-26.11";
-    clap-validator = {
-      url = "github:free-audio/clap-validator/0.4.1";
-      flake = false;
-    };
-  };
+  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-26.11";
 
   outputs =
-    inputs@{ self, nixpkgs, ... }:
+    { self, nixpkgs }:
     let
       inherit (nixpkgs) lib;
       platforms = [
@@ -22,10 +16,7 @@
       packages = lib.genAttrs platforms (
         system:
         let
-          clap-validator = nixpkgs.legacyPackages.${system}.callPackage ./package.nix {
-            src = inputs.clap-validator;
-            inherit platforms;
-          };
+          clap-validator = nixpkgs.legacyPackages.${system}.callPackage ./package.nix { inherit platforms; };
         in
         {
           inherit clap-validator;

@@ -2,13 +2,21 @@
   lib,
   rustPlatform,
   versionCheckHook,
-  src,
   platforms,
 }:
+let
+  version = "0.4.1";
+  rev = "152b9823e992d782c5c1fd33bca0295478b919aa";
+
+  src = fetchGit {
+    url = "https://github.com/free-audio/clap-validator";
+    ref = "refs/tags/${version}";
+    inherit rev;
+  };
+in
 rustPlatform.buildRustPackage {
   pname = "clap-validator";
-  version = (lib.importTOML "${src}/Cargo.toml").package.version;
-  inherit src;
+  inherit version src;
 
   cargoLock = {
     lockFile = "${src}/Cargo.lock";
