@@ -4,26 +4,23 @@
   versionCheckHook,
   platforms,
 }:
-let
+rustPlatform.buildRustPackage (finalAttrs: {
+  pname = "clap-validator";
   version = "0.4.1";
   rev = "152b9823e992d782c5c1fd33bca0295478b919aa";
 
   src = fetchGit {
     url = "https://github.com/free-audio/clap-validator";
-    ref = "refs/tags/${version}";
-    inherit rev;
+    ref = "refs/tags/${finalAttrs.version}";
+    inherit (finalAttrs) rev;
   };
-in
-rustPlatform.buildRustPackage {
-  pname = "clap-validator";
-  inherit version src;
 
   cargoLock = {
-    lockFile = "${src}/Cargo.lock";
+    lockFile = "${finalAttrs.src}/Cargo.lock";
     allowBuiltinFetchGit = true;
   };
 
-  # Keep temporary build paths out of Rust panic messages.
+  # Remap temporary build paths for reproducible builds.
   preBuild = ''
     export NIX_RUSTFLAGS="--remap-path-prefix=$NIX_BUILD_TOP=/build"
   '';
@@ -41,4 +38,4 @@ rustPlatform.buildRustPackage {
     mainProgram = "clap-validator";
     inherit platforms;
   };
-}
+})
