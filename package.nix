@@ -1,6 +1,7 @@
 {
   lib,
   rustPlatform,
+  stdenv,
   versionCheckHook,
   platforms,
 }:
@@ -20,13 +21,24 @@ rustPlatform.buildRustPackage (finalAttrs: {
     allowBuiltinFetchGit = true;
   };
 
+  postPatch = ''
+    # clack-plugin's doctest references a README missing from the vendored source.
+    substituteInPlace "$cargoDepsCopy"/clack-plugin-*/src/lib.rs \
+      --replace-fail '#[doc = include_str!("../../README.md")]' ""
+
+    # The tests assume target/debug even when Cargo builds with --target.
+    substituteInPlace tests/validate.rs \
+      --replace-fail 'target/debug/' 'target/${stdenv.hostPlatform.rust.rustcTarget}/debug/'
+  '';
+
   # Remap temporary build paths for reproducible builds.
   preBuild = ''
     export NIX_RUSTFLAGS="--remap-path-prefix=$NIX_BUILD_TOP=/build"
   '';
 
-  # Integration tests build plug-ins with nested Cargo calls and assume target/debug.
-  doCheck = false;
+  # Avoid races when creating macOS plug-in bundles.
+  doCheck = true;
+  dontUseCargoParallelTests = true;
 
   nativeInstallCheckInputs = [ versionCheckHook ];
   doInstallCheck = true;
