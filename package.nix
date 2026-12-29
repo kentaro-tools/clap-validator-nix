@@ -38,6 +38,10 @@ rustPlatform.buildRustPackage (finalAttrs: {
   doCheck = true;
   dontUseCargoParallelTests = true;
 
+  postInstall = ''
+    install -Dm644 "$src/LICENSE" "$out/share/licenses/clap-validator/LICENSE"
+  '';
+
   nativeInstallCheckInputs = [ versionCheckHook ];
   doInstallCheck = true;
 
